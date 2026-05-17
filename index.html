@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>海洋人格测试 · 深海版</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --abyss:   #020810;
+  --deep:    #041520;
+  --mid:     #072438;
+  --surface: #0d3a52;
+  --current: #1a6a8a;
+  --foam:    #3ec9e0;
+  --biolum:  #7effd4;
+  --glow:    #a8fff0;
+  --text:    #d8eff5;
+  --muted:   #5a9aaa;
+  --coral:   #ff6b6b;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  background: var(--abyss);
+  color: var(--text);
+  font-family: 'Noto Sans SC', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ══ CANVAS BACKGROUND ══ */
+#seaCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ══ MAIN WRAP ══ */
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 1.2rem 6rem;
+  min-height: 100vh;
+}
+
+/* ══ SCREENS ══ */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ════════════════════════
+   INTRO
+════════════════════════ */
+#intro { padding-top: 3rem; }
+
+.brand-line {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  margin-bottom: 3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.brand-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--foam);
+  box-shadow: 0 0 8px var(--foam);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%      { opacity:0.4; transform:scale(0.7); }
+}
+
+.intro-depth {
+  position: relative;
+  margin-bottom: 2.5rem;
+}
+
+.depth-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--foam);
+  margin-bottom: 0.8rem;
+  opacity: 0.7;
+}
+
+.intro-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: clamp(2.5rem, 10vw, 3.4rem);
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--text);
+  text-shadow: 0 0 60px rgba(62,201,224,0.3);
+}
+
+.intro-title .em {
+  color: var(--foam);
+  text-shadow: 0 0 30px rgba(62,201,224,0.6), 0 0 60px rgba(62,201,224,0.2);
+}
+
+.creatures-float {
+  display: flex;
+  gap: 0.8rem;
+  margin: 1.8rem 0 1.2rem;
+  font-size: 2rem;
+}
+
+.creatures-float span {
+  display: inline-block;
+  filter: drop-shadow(0 0 12px rgba(62,201,224,0.5));
+  animation: floatCreature linear infinite;
+}
+
+.creatures-float span:nth-child(1) { animation-duration: 4s; animation-delay: 0s; }
+.creatures-float span:nth-child(2) { animation-duration: 5s; animation-delay: 0.5s; }
+.creatures-float span:nth-child(3) { animation-duration: 3.5s; animation-delay: 1s; }
+.creatures-float span:nth-child(4) { animation-duration: 6s; animation-delay: 0.3s; }
+.creatures-float span:nth-child(5) { animation-duration: 4.5s; animation-delay: 0.8s; }
+.creatures-float span:nth-child(6) { animation-duration: 5.5s; animation-delay: 1.2s; }
+
+@keyframes floatCreature {
+  0%,100% { transform: translateY(0) rotate(-3deg); }
+  50%      { transform: translateY(-10px) rotate(3deg); }
+}
+
+.intro-copy {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.9;
+  margin-bottom: 2rem;
+}
+
+.intro-copy em {
+  color: var(--biolum);
+  font-style: normal;
+  text-shadow: 0 0 10px rgba(126,255,212,0.4);
+}
+
+/* Type chips */
+.type-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.type-chip {
+  border: 1px solid rgba(62,201,224,0.2);
+  background: rgba(13,58,82,0.3);
+  backdrop-filter: blur(8px);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  transition: all 0.2s;
+  cursor: default;
+}
+
+.type-chip:hover {
+  border-color: rgba(62,201,224,0.5);
+  background: rgba(62,201,224,0.08);
+  box-shadow: 0 0 20px rgba(62,201,224,0.1);
+}
+
+.chip-code {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--foam);
+  background: rgba(62,201,224,0.1);
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.chip-name {
+  font-size: 0.82rem;
+  color: var(--text);
+  font-weight: 400;
+}
+
+.chip-emoji { font-size: 1rem; }
+
+.btn-dive {
+  width: 100%;
+  background: transparent;
+  border: 1px solid rgba(62,201,224,0.5);
+  color: var(--foam);
+  padding: 1.1rem;
+  border-radius: 12px;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 3px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+  box-shadow: 0 0 30px rgba(62,201,224,0.1), inset 0 0 30px rgba(62,201,224,0.03);
+}
+
+.btn-dive::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(62,201,224,0.08), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.btn-dive:hover {
+  border-color: var(--foam);
+  box-shadow: 0 0 40px rgba(62,201,224,0.25), inset 0 0 40px rgba(62,201,224,0.05);
+  text-shadow: 0 0 20px rgba(62,201,224,0.8);
+}
+
+.btn-dive:hover::before { opacity: 1; }
+
+.fine-print {
+  text-align: center;
+  font-size: 10px;
+  color: rgba(90,154,170,0.5);
+  margin-top: 0.8rem;
+  letter-spacing: 0.5px;
+}
+
+/* ════════════════════════
+   QUIZ
+════════════════════════ */
+#quiz { padding-top: 2rem; }
+
+.quiz-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.q-num-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--foam);
+  letter-spacing: 2px;
+}
+
+.axis-tag {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  border: 1px solid rgba(90,154,170,0.3);
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+/* Sonar dots */
+.sonar-wrap {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 2rem;
+  align-items: center;
+}
+
+.sonar-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: rgba(62,201,224,0.15);
+  border: 1px solid rgba(62,201,224,0.2);
+  transition: all 0.4s;
+}
+
+.sonar-dot.done {
+  background: var(--current);
+  border-color: var(--foam);
+  box-shadow: 0 0 8px rgba(62,201,224,0.4);
+}
+
+.sonar-dot.now {
+  background: var(--foam);
+  border-color: var(--glow);
+  box-shadow: 0 0 12px rgba(62,201,224,0.8), 0 0 24px rgba(62,201,224,0.3);
+  transform: scale(1.4);
+}
+
+/* Question card */
+.q-glass {
+  background: rgba(7,36,56,0.6);
+  border: 1px solid rgba(62,201,224,0.18);
+  border-radius: 20px;
+  padding: 2rem 1.6rem 1.6rem;
+  margin-bottom: 1.2rem;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+  animation: riseUp 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+@keyframes riseUp {
+  from { opacity:0; transform:translateY(30px) scale(0.96); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+
+.q-glass::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--foam), transparent);
+  opacity: 0.6;
+}
+
+/* Light caustic shimmer on card */
+.q-glass::after {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(ellipse at 60% 30%, rgba(62,201,224,0.04) 0%, transparent 60%);
+  animation: shimmer 8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes shimmer {
+  from { transform: translate(0,0) rotate(0deg); }
+  to   { transform: translate(10px,5px) rotate(3deg); }
+}
+
+.q-scene-icon {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  display: block;
+  filter: drop-shadow(0 0 15px rgba(62,201,224,0.5));
+}
+
+.q-body {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--text);
+  text-shadow: 0 0 30px rgba(62,201,224,0.15);
+  margin-bottom: 0.5rem;
+}
+
+.q-flavour {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Options */
+.opts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.opt-btn {
+  background: rgba(4,21,32,0.7);
+  border: 1px solid rgba(62,201,224,0.14);
+  border-radius: 14px;
+  padding: 1rem 1.2rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  font-family: 'Noto Sans SC', sans-serif;
+  backdrop-filter: blur(6px);
+  position: relative;
+  overflow: hidden;
+}
+
+.opt-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(62,201,224,0.06), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.opt-btn:hover {
+  border-color: rgba(62,201,224,0.4);
+  background: rgba(26,106,138,0.25);
+  transform: translateX(4px);
+  box-shadow: -4px 0 20px rgba(62,201,224,0.08), inset 0 0 20px rgba(62,201,224,0.03);
+}
+
+.opt-btn:hover::before { opacity:1; }
+
+.opt-btn.chosen {
+  border-color: var(--foam);
+  background: rgba(62,201,224,0.12);
+  box-shadow: 0 0 25px rgba(62,201,224,0.15), inset 0 0 30px rgba(62,201,224,0.05);
+}
+
+.opt-key {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(62,201,224,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--foam);
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: all 0.2s;
+}
+
+.opt-btn.chosen .opt-key {
+  background: var(--foam);
+  color: var(--abyss);
+  border-color: var(--foam);
+  box-shadow: 0 0 12px rgba(62,201,224,0.5);
+}
+
+.opt-main {
+  font-size: 0.88rem;
+  color: var(--text);
+  line-height: 1.55;
+  position: relative;
+}
+
+.opt-sub {
+  font-size: 0.73rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.opt-btn.chosen .opt-sub { color: rgba(62,201,224,0.6); }
+
+/* ════════════════════════
+   RESULT
+════════════════════════ */
+#result { padding-top: 2.5rem; }
+
+.result-top {
+  text-align: center;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.surface-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--muted);
+  margin-bottom: 0.8rem;
+}
+
+.result-glyph {
+  font-size: 5.5rem;
+  display: block;
+  margin: 0.3rem 0;
+  filter: drop-shadow(0 0 30px rgba(62,201,224,0.6)) drop-shadow(0 0 60px rgba(62,201,224,0.2));
+  animation: floatCreature 4s ease-in-out infinite;
+}
+
+.result-code {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 6px;
+  color: var(--foam);
+  text-shadow: 0 0 20px rgba(62,201,224,0.6);
+  margin-bottom: 0.4rem;
+}
+
+.result-name {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: var(--text);
+  text-shadow: 0 0 40px rgba(62,201,224,0.2);
+  line-height: 1.2;
+}
+
+.result-tagline {
+  font-size: 0.83rem;
+  color: var(--muted);
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+/* Glass panels */
+.glass-panel {
+  background: rgba(7,36,56,0.55);
+  border: 1px solid rgba(62,201,224,0.15);
+  border-radius: 18px;
+  padding: 1.5rem;
+  margin-bottom: 0.8rem;
+  backdrop-filter: blur(12px);
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(62,201,224,0.4), transparent);
+}
+
+.glass-panel.dark-panel {
+  background: rgba(2,8,16,0.8);
+  border-color: rgba(62,201,224,0.25);
+}
+
+.panel-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--foam);
+  margin-bottom: 0.8rem;
+  opacity: 0.7;
+}
+
+.panel-icon {
+  font-size: 1.1rem;
+  margin-bottom: 0.4rem;
+  display: block;
+  filter: drop-shadow(0 0 8px rgba(62,201,224,0.5));
+}
+
+.panel-text {
+  font-size: 0.87rem;
+  line-height: 1.9;
+  color: rgba(216,239,245,0.85);
+}
+
+.dark-panel .panel-text { color: rgba(90,154,170,0.9); }
+
+/* Axes */
+.axes-container { display:flex; flex-direction:column; gap:1.1rem; }
+
+.axis-item { }
+
+.axis-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.axis-end {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 10px;
+  color: rgba(90,154,170,0.6);
+  letter-spacing: 0.5px;
+}
+
+.axis-end.lit {
+  color: var(--foam);
+  text-shadow: 0 0 10px rgba(62,201,224,0.5);
+}
+
+.axis-track {
+  height: 6px;
+  background: rgba(62,201,224,0.08);
+  border-radius: 3px;
+  border: 1px solid rgba(62,201,224,0.1);
+  overflow: hidden;
+  position: relative;
+}
+
+.axis-bar {
+  height: 100%;
+  background: linear-gradient(to right, rgba(13,58,82,0.8), var(--foam));
+  border-radius: 3px;
+  box-shadow: 0 0 10px rgba(62,201,224,0.4);
+  transition: width 1.2s cubic-bezier(0.34,1.56,0.64,1);
+  transition-delay: 0.4s;
+}
+
+/* Traits */
+.traits-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+
+.trait-pill {
+  border: 1px solid rgba(62,201,224,0.25);
+  color: var(--foam);
+  font-size: 11px;
+  padding: 4px 13px;
+  border-radius: 20px;
+  background: rgba(62,201,224,0.06);
+  transition: all 0.15s;
+  cursor: default;
+}
+
+.trait-pill:hover {
+  background: rgba(62,201,224,0.12);
+  border-color: var(--foam);
+  box-shadow: 0 0 12px rgba(62,201,224,0.2);
+}
+
+/* Compat */
+.compat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.compat-card {
+  border: 1px solid rgba(62,201,224,0.15);
+  border-radius: 12px;
+  padding: 0.9rem;
+  text-align: center;
+  background: rgba(4,21,32,0.5);
+  transition: all 0.2s;
+}
+
+.compat-card:hover {
+  border-color: rgba(62,201,224,0.35);
+  box-shadow: 0 0 20px rgba(62,201,224,0.08);
+}
+
+.compat-e { font-size:1.6rem; display:block; margin-bottom:4px;
+  filter: drop-shadow(0 0 8px rgba(62,201,224,0.4)); }
+.compat-n { font-size:12px; color:var(--text); font-weight:500; }
+.compat-r { font-size:10px; color:var(--muted); margin-top:2px; }
+
+/* Ocean quote panel */
+.quote-panel {
+  background: linear-gradient(135deg, rgba(13,58,82,0.7), rgba(7,36,56,0.8));
+  border: 1px solid rgba(62,201,224,0.2);
+  border-radius: 18px;
+  padding: 1.8rem 1.5rem;
+  margin-bottom: 0.8rem;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+}
+
+.quote-panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--foam), transparent);
+  opacity: 0.5;
+}
+
+.big-quote-mark {
+  position: absolute;
+  top: -1.5rem;
+  left: 0.8rem;
+  font-size: 8rem;
+  color: rgba(62,201,224,0.06);
+  font-family: 'Noto Serif SC', serif;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.quote-text {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1rem;
+  line-height: 2;
+  color: var(--text);
+  position: relative;
+  text-shadow: 0 0 20px rgba(62,201,224,0.1);
+}
+
+.quote-source {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 9px;
+  color: var(--foam);
+  letter-spacing: 1.5px;
+  margin-top: 1rem;
+  opacity: 0.6;
+  position: relative;
+}
+
+/* Buttons */
+.btn-row {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.btn-ghost {
+  flex: 1;
+  background: transparent;
+  border: 1px solid rgba(62,201,224,0.25);
+  color: var(--muted);
+  padding: 0.9rem;
+  border-radius: 10px;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-ghost:hover {
+  border-color: rgba(62,201,224,0.5);
+  color: var(--foam);
+  box-shadow: 0 0 15px rgba(62,201,224,0.1);
+}
+
+.btn-solid {
+  flex: 2;
+  background: rgba(62,201,224,0.12);
+  border: 1px solid rgba(62,201,224,0.4);
+  color: var(--foam);
+  padding: 0.9rem;
+  border-radius: 10px;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+  letter-spacing: 1px;
+  box-shadow: 0 0 20px rgba(62,201,224,0.08);
+}
+
+.btn-solid:hover {
+  background: rgba(62,201,224,0.2);
+  border-color: var(--foam);
+  box-shadow: 0 0 30px rgba(62,201,224,0.2);
+  text-shadow: 0 0 15px rgba(62,201,224,0.6);
+}
+
+.footer-txt {
+  text-align: center;
+  font-size: 10px;
+  color: rgba(90,154,170,0.35);
+  margin-top: 1.5rem;
+  letter-spacing: 1.5px;
+  line-height: 2;
+}
+</style>
+</head>
+<body>
+
+<canvas id="seaCanvas"></canvas>
+
+<div class="wrap">
+
+<!-- ══ INTRO ══ -->
+<div class="screen active" id="intro">
+  <div class="brand-line">
+    <span class="brand-dot"></span>
+    海洋卫士公益 × 一个世界 · 2026
+  </div>
+
+  <div class="intro-depth">
+    <div class="depth-label">— 深海人格探测仪 —</div>
+    <h1 class="intro-title">你是<br><span class="em">哪种</span><br>海洋生物？</h1>
+  </div>
+
+  <div class="creatures-float">
+    <span>🐋</span><span>🦈</span><span>🐙</span>
+    <span>🐬</span><span>🐢</span><span>🪸</span>
+  </div>
+
+  <p class="intro-copy">
+    不是星座，不是血型。<br>
+    是<em>8个灵魂拷问</em>，6种深海人格，<br>
+    还有一点点有根据的调侃。
+  </p>
+
+  <div class="type-grid">
+    <div class="type-chip"><span class="chip-emoji">🐋</span><span class="chip-code">WDFK</span><span class="chip-name">座头鲸</span></div>
+    <div class="type-chip"><span class="chip-emoji">🦈</span><span class="chip-code">DSTD</span><span class="chip-name">大白鲨</span></div>
+    <div class="type-chip"><span class="chip-emoji">🐬</span><span class="chip-code">CSFD</span><span class="chip-name">白海豚</span></div>
+    <div class="type-chip"><span class="chip-emoji">🐙</span><span class="chip-code">WDTK</span><span class="chip-name">章鱼</span></div>
+    <div class="type-chip"><span class="chip-emoji">🐢</span><span class="chip-code">WDFK</span><span class="chip-name">玳瑁龟</span></div>
+    <div class="type-chip"><span class="chip-emoji">🪸</span><span class="chip-code">CSTK</span><span class="chip-name">珊瑚虫</span></div>
+  </div>
+
+  <button class="btn-dive" onclick="startQuiz()">潜入深海 · 开始测试</button>
+  <p class="fine-print">约3分钟 · 本测试不做任何科学承诺但保证有趣</p>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div class="screen" id="quiz">
+  <div class="quiz-nav">
+    <span class="q-num-label" id="qCounter">01 / 08</span>
+    <span class="axis-tag" id="axisTag">深度探测中</span>
+  </div>
+
+  <div class="sonar-wrap" id="sonarDots"></div>
+
+  <div class="q-glass" id="qGlass">
+    <span class="q-scene-icon" id="qScene"></span>
+    <div class="q-body" id="qBody"></div>
+    <div class="q-flavour" id="qFlavour"></div>
+  </div>
+
+  <div class="opts-list" id="optsList"></div>
+</div>
+
+<!-- ══ RESULT ══ -->
+<div class="screen" id="result">
+  <div class="result-top">
+    <div class="surface-label">深海人格扫描完成</div>
+    <span class="result-glyph" id="rEmoji"></span>
+    <div class="result-code" id="rCode"></div>
+    <div class="result-name" id="rName"></div>
+    <div class="result-tagline" id="rTagline"></div>
+  </div>
+
+  <!-- Axes -->
+  <div class="glass-panel">
+    <div class="panel-label">人格维度分析</div>
+    <div class="axes-container" id="axesContainer"></div>
+  </div>
+
+  <!-- Who you are -->
+  <div class="glass-panel">
+    <span class="panel-icon">✦</span>
+    <div class="panel-label">你是这种人</div>
+    <div class="panel-text" id="rDesc"></div>
+    <div class="traits-wrap" id="rTraits"></div>
+  </div>
+
+  <!-- Others see -->
+  <div class="glass-panel">
+    <span class="panel-icon">👁</span>
+    <div class="panel-label">别人眼中的你</div>
+    <div class="panel-text" id="rOthers"></div>
+  </div>
+
+  <!-- Shadow -->
+  <div class="glass-panel dark-panel">
+    <span class="panel-icon">🌑</span>
+    <div class="panel-label">你的阴暗面（真话时间）</div>
+    <div class="panel-text" id="rShadow"></div>
+  </div>
+
+  <!-- Compat -->
+  <div class="glass-panel">
+    <span class="panel-icon">💫</span>
+    <div class="panel-label">和你最搭的</div>
+    <div class="compat-row" id="rCompat"></div>
+  </div>
+
+  <!-- Quote -->
+  <div class="quote-panel">
+    <div class="big-quote-mark">"</div>
+    <div class="quote-text" id="rQuote"></div>
+    <div class="quote-source" id="rSource"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-ghost" onclick="restart()">再测一次</button>
+    <button class="btn-solid" onclick="shareIt()">截图分享结果</button>
+  </div>
+  <p class="footer-txt">海洋卫士公益 × 一个世界<br>2026 国际海洋日 · 深圳<br>让更多人看见海洋，才算真正守护它</p>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+/* ══ CANVAS: Underwater light field ══ */
+const canvas = document.getElementById('seaCanvas');
+const ctx = canvas.getContext('2d');
+let W, H, rays=[], particles=[], caustics=[];
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+
+function initScene() {
+  rays = [];
+  for (let i=0; i<7; i++) {
+    rays.push({
+      x: W * (0.1 + i * 0.13 + Math.random()*0.05),
+      speed: 0.3 + Math.random()*0.4,
+      phase: Math.random()*Math.PI*2,
+      width: 30 + Math.random()*60,
+      alpha: 0.025 + Math.random()*0.035
+    });
+  }
+  particles = [];
+  for (let i=0; i<55; i++) {
+    particles.push({
+      x: Math.random()*W, y: Math.random()*H,
+      r: 0.6 + Math.random()*1.8,
+      vx: (Math.random()-0.5)*0.2,
+      vy: -(0.1 + Math.random()*0.4),
+      alpha: 0.15 + Math.random()*0.5,
+      pulse: Math.random()*Math.PI*2,
+      pulseSpeed: 0.01 + Math.random()*0.02
+    });
+  }
+  caustics = [];
+  for (let i=0; i<12; i++) {
+    caustics.push({
+      x: Math.random()*W, y: 40 + Math.random()*(H*0.5),
+      size: 20 + Math.random()*80,
+      alpha: 0.015 + Math.random()*0.025,
+      phase: Math.random()*Math.PI*2,
+      speed: 0.005 + Math.random()*0.008,
+      drift: (Math.random()-0.5)*0.3
+    });
+  }
+}
+
+let t = 0;
+function draw() {
+  ctx.clearRect(0,0,W,H);
+
+  // Base ocean gradient
+  const bg = ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,   '#020810');
+  bg.addColorStop(0.4, '#041520');
+  bg.addColorStop(1,   '#020608');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,W,H);
+
+  // Ambient deep glow
+  const glow = ctx.createRadialGradient(W*0.5, H*0.2, 0, W*0.5, H*0.2, W*0.7);
+  glow.addColorStop(0, 'rgba(13,58,82,0.18)');
+  glow.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0,0,W,H);
+
+  // Light rays from surface
+  rays.forEach(r => {
+    const sway = Math.sin(t * r.speed + r.phase) * 40;
+    const x = r.x + sway;
+    const grad = ctx.createLinearGradient(x, 0, x + sway*0.3, H*0.75);
+    grad.addColorStop(0,   `rgba(62,201,224,${r.alpha * 1.5})`);
+    grad.addColorStop(0.3, `rgba(62,201,224,${r.alpha})`);
+    grad.addColorStop(1,   'rgba(62,201,224,0)');
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x - r.width*0.4, 0);
+    ctx.lineTo(x + r.width*0.4, 0);
+    ctx.lineTo(x + r.width * 1.8 + sway*0.5, H*0.75);
+    ctx.lineTo(x - r.width * 0.5 + sway*0.5, H*0.75);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.globalAlpha = 1;
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Caustic patterns (wavy light patches)
+  caustics.forEach(c => {
+    c.phase += c.speed;
+    c.x += c.drift;
+    if (c.x > W + 100) c.x = -100;
+    if (c.x < -100) c.x = W + 100;
+    const s = c.size * (0.85 + Math.sin(c.phase)*0.15);
+    const cg = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, s);
+    cg.addColorStop(0, `rgba(126,255,212,${c.alpha})`);
+    cg.addColorStop(0.5, `rgba(62,201,224,${c.alpha*0.4})`);
+    cg.addColorStop(1, 'transparent');
+    ctx.fillStyle = cg;
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, s, s*0.4, c.phase*0.3, 0, Math.PI*2);
+    ctx.fill();
+  });
+
+  // Floating particles (bioluminescence)
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    p.pulse += p.pulseSpeed;
+    if (p.y < -10) { p.y = H + 10; p.x = Math.random()*W; }
+    const a = p.alpha * (0.6 + Math.sin(p.pulse)*0.4);
+    const pg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r*3);
+    pg.addColorStop(0, `rgba(168,255,240,${a})`);
+    pg.addColorStop(1, 'transparent');
+    ctx.fillStyle = pg;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r*3, 0, Math.PI*2);
+    ctx.fill();
+  });
+
+  t += 0.006;
+  requestAnimationFrame(draw);
+}
+
+resize();
+initScene();
+draw();
+window.addEventListener('resize', () => { resize(); initScene(); });
+
+/* ══ QUIZ DATA ══ */
+const questions = [
+  {
+    scene:"🏝️", hint:"独处 vs 群体",
+    text:"周末突然没有任何安排，你的第一反应是……",
+    sub:"诚实回答，不用显得社交牛",
+    axis:"WC",
+    opts:[
+      {text:"终于！关机，一个人宅着",  sub:"这才叫人生",      val:"W"},
+      {text:"赶紧拉群，今晚出去嗨",    sub:"空白时间是浪费",  val:"C"},
+      {text:"先独处半天，下午再约人",  sub:"中间路线选手",    val:"W"},
+      {text:"发朋友圈看有没有人找我",  sub:"被动社交大师",    val:"C"},
+    ]
+  },
+  {
+    scene:"🌊", hint:"深思 vs 直觉",
+    text:"你在海边，面对无边的大海，你在想什么？",
+    sub:"说真话，不是问你有多诗意",
+    axis:"DS",
+    opts:[
+      {text:"人类在宇宙里真的什么都不是……", sub:"又开始了",        val:"D"},
+      {text:"好美！拍照！发！",              sub:"活在当下型",      val:"S"},
+      {text:"海平面以下不知道是什么",        sub:"好奇心驱动",      val:"D"},
+      {text:"好渴，去买椰子",               sub:"务实型",          val:"S"},
+    ]
+  },
+  {
+    scene:"🦑", hint:"感性 vs 理性",
+    text:"朋友让你帮他做一个重要决定，你会……",
+    sub:"不用假装自己很擅长这个",
+    axis:"FT",
+    opts:[
+      {text:"先问他感觉怎么样，感觉最重要", sub:"情绪优先派",      val:"F"},
+      {text:"列出利弊分析，数据说话",        sub:"Excel打开ing",    val:"T"},
+      {text:"讲个我自己的类似经历",          sub:"一秒转移话题",    val:"F"},
+      {text:"直接告诉他我觉得选哪个",        sub:"省事一刀流",      val:"T"},
+    ]
+  },
+  {
+    scene:"🐠", hint:"独处 vs 群体",
+    text:"被人误解了，你通常的处理方式是……",
+    sub:"要诚实，这里没人认识你",
+    axis:"WC",
+    opts:[
+      {text:"算了，解释了也没用，反正我知道就行", sub:"沉默是金",      val:"W"},
+      {text:"必须解释清楚！不然我睡不着",          sub:"道理要讲通",    val:"C"},
+      {text:"找一个人倾诉一下就好",                sub:"选择性沟通",    val:"C"},
+      {text:"记在心里，下次注意就行",              sub:"慢慢消化型",    val:"W"},
+    ]
+  },
+  {
+    scene:"⚓", hint:"行动派 vs 慢节奏",
+    text:"面对一件拖了很久的事，你……",
+    sub:"不用美化，大家都有拖延症",
+    axis:"DK",
+    opts:[
+      {text:"deadline才是最好的生产力",   sub:"压力转化型",    val:"K"},
+      {text:"早就做完了，等deadline很难受", sub:"提前型选手",  val:"D"},
+      {text:"边想太多边拖，结果没做",      sub:"思想巨人行动矮人", val:"K"},
+      {text:"拆成小步骤，一步一步来",      sub:"系统控",       val:"D"},
+    ]
+  },
+  {
+    scene:"🌑", hint:"深思 vs 直觉",
+    text:"深夜三点，你在做什么（说真的）",
+    sub:"这是匿名的",
+    axis:"DS",
+    opts:[
+      {text:"刷手机，什么都看，什么都不记得", sub:"信息洪流冲浪",  val:"S"},
+      {text:"想一件三年前说错的话",          sub:"反刍机器",      val:"D"},
+      {text:"在写/画/做什么创作",             sub:"灵感夜行侠",    val:"D"},
+      {text:"已经睡了，我11点睡觉",          sub:"人类典范",      val:"S"},
+    ]
+  },
+  {
+    scene:"🦭", hint:"感性 vs 理性",
+    text:"形容一下你在一个团队里的角色",
+    sub:"不要写「我很全能」",
+    axis:"FT",
+    opts:[
+      {text:"负责让大家状态好、气氛好",    sub:"情绪基建工程师",  val:"F"},
+      {text:"负责把任务推进、不脱轨",      sub:"进度条守护者",    val:"T"},
+      {text:"有想法就提，没想法就执行",    sub:"随机应变型",      val:"F"},
+      {text:"一个人闷头干，最后交结果",    sub:"独狼型选手",      val:"T"},
+    ]
+  },
+  {
+    scene:"🌏", hint:"行动派 vs 感受派",
+    text:"你觉得「保护海洋」这件事，和你的关系是……",
+    sub:"这题没有标准答案，真的",
+    axis:"DK",
+    opts:[
+      {text:"我想做但不知道从哪做起",       sub:"善意待机中",    val:"K"},
+      {text:"我已经在做一些小事了",         sub:"践行派",        val:"D"},
+      {text:"感觉很重要但跟我日常很远",     sub:"诚实型",        val:"K"},
+      {text:"就是今天来这里的原因",         sub:"你好，同路人", val:"D"},
+    ]
+  },
+];
+
+const creatures = {
+  whale:{
+    emoji:"🐋", code:"WDFK", name:"座头鲸", tagline:"沉默的史诗歌手",
+    axes:{WC:15, DS:80, FT:28, DK:22},
+    desc:"你是那种把一切都藏在内心深处、但偶尔说一句话就让人震住的人。你不需要很多人，但你需要深度。你会为一件事想很久，然后突然有个结论让别人觉得「这人哪来的」。",
+    others:"别人觉得你有点神秘，有时候难以接近，但一旦说话就觉得「哦这人值得认识」。朋友圈点赞的人永远不多，但都是真的。",
+    shadow:"你的阴暗面是：把事情想太深，导致什么都没做。还有就是，你以为自己在「留白」，别人以为你消失了。",
+    traits:["深水思考者","不解释主义","情感浓度极高","偶发性神来之笔"],
+    compat:[{e:"🐬",n:"白海豚",r:"最懂你的人"},{e:"🐙",n:"章鱼",r:"意外合拍"}],
+    quote:"我在这片海游唱了数千公里。\n没有人听见，\n但我没有停。",
+    src:"座头鲸的歌可以传播整个太平洋 · 海洋卫士公益"
+  },
+  shark:{
+    emoji:"🦈", code:"DSTD", name:"大白鲨", tagline:"永不停歇的前行者",
+    axes:{WC:60, DS:25, FT:78, DK:85},
+    desc:"你不解释，不回头，不需要认可。你有一种罕见的驱动力，让你在别人还在考虑要不要动的时候已经完成了。你不是冷漠，你只是把注意力放在真正重要的地方。",
+    others:"朋友们知道你靠谱，能干，有时候觉得你有点难接近。但需要人帮忙的时候，第一个想到的就是你。",
+    shadow:"你的阴暗面是：忘记停下来问别人「你还好吗」。效率是你的优点，但有时候你需要的不是效率，是耐心。",
+    traits:["行动力爆表","极简决策","天然领导力","不废话"],
+    compat:[{e:"🐬",n:"白海豚",r:"你缺的情感缓冲"},{e:"🐢",n:"玳瑁龟",r:"让你慢下来的人"}],
+    quote:"你怕我。\n但我这一生，\n从没见过你。\n是谁，更陌生？",
+    src:"鲨鱼每小时被杀11,400条 · 海洋卫士公益"
+  },
+  dolphin:{
+    emoji:"🐬", code:"CSFD", name:"中华白海豚", tagline:"天生的连接者",
+    axes:{WC:82, DS:28, FT:22, DK:70},
+    desc:"你是那种让房间变亮的人。你天生懂得和别人建立连接，情感丰富，感知力强。你不只是社交达人，你是真的在乎别人——这点让你和普通「外向」不一样。",
+    others:"大家都喜欢你，因为你让人感觉被看见。朋友多，但你也知道哪些是真的。你是群体里的情绪稳定器。",
+    shadow:"你的阴暗面是：太在乎别人怎么看你，有时候会委屈自己。还有就是，你帮了很多人，但忘了留点能量给自己。",
+    traits:["共情力满级","社交天才","情感敏锐","连接一切"],
+    compat:[{e:"🦈",n:"大白鲨",r:"互补搭档"},{e:"🐋",n:"座头鲸",r:"最懂你的人"}],
+    quote:"我就住在\n你来深圳坐船经过的那片海。\n你有没有，\n往窗外看过一眼。",
+    src:"中华白海豚正在从珠江口消失 · 海洋卫士公益"
+  },
+  octopus:{
+    emoji:"🐙", code:"WDTK", name:"章鱼", tagline:"神秘的多线程思考者",
+    axes:{WC:18, DS:78, FT:72, DK:22},
+    desc:"你有八只手，也有八种思维同时在跑。你解决问题的方式总是出人意料，你的脑子从不走寻常路。人们常常不知道你下一步会做什么，但你知道——因为你已经想了三步之后。",
+    others:"朋友觉得你聪明、神秘，有时候觉得你有点难懂。但当你真正打开的时候，会让人觉得「哦，原来是这样的人」。",
+    shadow:"你的阴暗面是：把事情想太复杂，用脑子解决了一切但没有行动。还有：你喜欢神秘，但有时候神秘变成了「不知道你在哪」。",
+    traits:["多线程思维","创造力惊人","神秘感天然","独立解题王"],
+    compat:[{e:"🐋",n:"座头鲸",r:"同类深水生物"},{e:"🐬",n:"白海豚",r:"你需要的地面"}],
+    quote:"我可以变成任何颜色。\n但我从没忘记，\n我是谁。",
+    src:"章鱼是地球上最聪明的无脊椎动物 · 海洋卫士公益"
+  },
+  turtle:{
+    emoji:"🐢", code:"WDFK", name:"玳瑁海龟", tagline:"沉默的长跑选手",
+    axes:{WC:18, DS:72, FT:32, DK:18},
+    desc:"你不急，不躁，用自己的节奏走过漫长的时间。你相信耐心本身就是一种力量，不需要解释，不需要表演。周围人也许觉得你慢，但你知道——慢是因为你在认真看每一寸路。",
+    others:"别人觉得你稳、靠谱、不会乱来。你是那种在风浪里还能保持镇定的人，大家下意识地信任你。",
+    shadow:"你的阴暗面是：太稳了，稳到有时候错过了该冒险的时机。还有就是，你不说不等于没感受，但别人不知道。",
+    traits:["深度耐力型","自我节奏","沉稳可信","不轻易动心"],
+    compat:[{e:"🐋",n:"座头鲸",r:"最理解你的人"},{e:"🐬",n:"白海豚",r:"给你活力的人"}],
+    quote:"我的壳，长了我一辈子。\n它在你手上，\n叫做工艺品。",
+    src:"玳瑁因龟壳贸易濒临灭绝 · 海洋卫士公益"
+  },
+  coral:{
+    emoji:"🪸", code:"CSTK", name:"珊瑚虫", tagline:"低调的生态建造者",
+    axes:{WC:65, DS:28, FT:62, DK:32},
+    desc:"你可能是最容易被低估的类型。你不抢眼，不声张，但你是整个生态系统里最重要的存在。你默默做的事，是别人生存的基础。你不需要感谢，但那不代表你不重要。",
+    others:"朋友们有时候忘了感谢你，但当你不在的时候，他们才发现少了什么。你是那种「基建型」人格。",
+    shadow:"你的阴暗面是：不说自己需要什么，久了会积累出疲惫。还有：你习惯了付出，偶尔需要有人主动问你「你还好吗」。",
+    traits:["低调建设者","长期主义","群体基石","不声张的力量"],
+    compat:[{e:"🐬",n:"白海豚",r:"一眼看见你的人"},{e:"🦈",n:"大白鲨",r:"帮你发声的人"}],
+    quote:"健康的珊瑚礁，每天都这么吵。\n当它安静下来的那天，\n就是它死去的那天。",
+    src:"珊瑚礁白化正在加速 · 海洋卫士公益"
+  },
+};
+
+/* ══ STATE ══ */
+let sc={W:0,C:0,D:0,S:0,F:0,T:0,Dk:0,K:0}, cur=0;
+
+function buildSonar(){
+  const el=document.getElementById('sonarDots');
+  el.innerHTML='';
+  questions.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='sonar-dot'+(i<cur?' done':i===cur?' now':'');
+    el.appendChild(d);
+  });
+}
+
+function startQuiz(){
+  sc={W:0,C:0,D:0,S:0,F:0,T:0,Dk:0,K:0}; cur=0;
+  show('quiz'); renderQ();
+}
+
+function renderQ(){
+  const q=questions[cur];
+  document.getElementById('qCounter').textContent=`0${cur+1} / 0${questions.length}`;
+  document.getElementById('axisTag').textContent=q.hint;
+  document.getElementById('qScene').textContent=q.scene;
+  document.getElementById('qBody').textContent=q.text;
+  document.getElementById('qFlavour').textContent=q.sub;
+  buildSonar();
+
+  const list=document.getElementById('optsList');
+  list.innerHTML='';
+  ['A','B','C','D'].forEach((ltr,i)=>{
+    const o=q.opts[i];
+    const btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.innerHTML=`<span class="opt-key">${ltr}</span><span><div class="opt-main">${o.text}</div><div class="opt-sub">${o.sub}</div></span>`;
+    btn.onclick=()=>pick(o.val, q.axis, btn);
+    list.appendChild(btn);
+  });
+
+  const g=document.getElementById('qGlass');
+  g.style.animation='none'; void g.offsetWidth;
+  g.style.animation='riseUp 0.4s cubic-bezier(0.34,1.56,0.64,1)';
+}
+
+function pick(val, axis, btn){
+  document.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('chosen'));
+  btn.classList.add('chosen');
+  sc[val]=(sc[val]||0)+1;
+  setTimeout(()=>{ cur++; cur<questions.length ? renderQ() : showResult(); }, 380);
+}
+
+function getCreature(){
+  const wc=sc.W>=sc.C?'W':'C';
+  const ds=sc.D>=sc.S?'D':'S';
+  const ft=sc.F>=sc.T?'F':'T';
+  const dk=sc.Dk>=sc.K?'D':'K';
+
+  if(wc==='C'&&ft==='F') return creatures.dolphin;
+  if(wc==='C'&&ft==='T'&&dk==='D') return creatures.shark;
+  if(wc==='C'&&ft==='T'&&dk==='K') return creatures.coral;
+  if(wc==='W'&&ds==='D'&&ft==='T') return creatures.octopus;
+  if(wc==='W'&&ds==='D'&&ft==='F'&&dk==='K') return creatures.turtle;
+  if(wc==='W'&&ds==='D'&&ft==='F'&&dk==='D') return creatures.whale;
+  if(wc==='W'&&ds==='S'&&dk==='D') return creatures.shark;
+  // Fallback by dominant score
+  const totals={
+    whale: sc.W+sc.D+sc.F+sc.K,
+    shark: sc.C+sc.S+sc.T+sc.Dk,
+    dolphin: sc.C+sc.S+sc.F,
+    octopus: sc.W+sc.D+sc.T,
+    turtle: sc.W+sc.D+sc.F,
+    coral: sc.C+sc.T+sc.K
+  };
+  return creatures[Object.entries(totals).sort((a,b)=>b[1]-a[1])[0][0]];
+}
+
+function showResult(){
+  const c=getCreature();
+  document.getElementById('rEmoji').textContent=c.emoji;
+  document.getElementById('rCode').textContent=c.code;
+  document.getElementById('rName').textContent=c.name;
+  document.getElementById('rTagline').textContent=c.tagline;
+  document.getElementById('rDesc').textContent=c.desc;
+  document.getElementById('rOthers').textContent=c.others;
+  document.getElementById('rShadow').textContent=c.shadow;
+  document.getElementById('rQuote').innerHTML=c.quote.replace(/\n/g,'<br>');
+  document.getElementById('rSource').textContent=c.src;
+
+  document.getElementById('rTraits').innerHTML=
+    c.traits.map(t=>`<span class="trait-pill">${t}</span>`).join('');
+
+  document.getElementById('rCompat').innerHTML=
+    c.compat.map(cp=>`
+      <div class="compat-card">
+        <span class="compat-e">${cp.e}</span>
+        <div class="compat-n">${cp.n}</div>
+        <div class="compat-r">${cp.r}</div>
+      </div>`).join('');
+
+  const axes=[
+    {l:'独处型',r:'群体型',pct:c.axes.WC, leftWin:c.axes.WC<50},
+    {l:'直觉型',r:'深思型',pct:c.axes.DS, leftWin:c.axes.DS<50},
+    {l:'感性型',r:'理性型',pct:c.axes.FT, leftWin:c.axes.FT<50},
+    {l:'慢节奏',r:'行动派',pct:c.axes.DK, leftWin:c.axes.DK<50},
+  ];
+
+  document.getElementById('axesContainer').innerHTML=axes.map(a=>`
+    <div class="axis-item">
+      <div class="axis-ends">
+        <span class="axis-end ${a.leftWin?'lit':''}">${a.l}</span>
+        <span class="axis-end ${!a.leftWin?'lit':''}">${a.r}</span>
+      </div>
+      <div class="axis-track">
+        <div class="axis-bar" style="width:0%" data-pct="${a.pct}"></div>
+      </div>
+    </div>`).join('');
+
+  show('result');
+  setTimeout(()=>{
+    document.querySelectorAll('.axis-bar').forEach(el=>{
+      el.style.width=el.dataset.pct+'%';
+    });
+  }, 150);
+}
+
+function shareIt(){
+  alert('截图当前页面分享给朋友吧！\n看看你们是否是「最搭的」组合～');
+}
+
+function restart(){ show('intro'); }
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
